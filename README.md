@@ -34,6 +34,16 @@ docker run --gpus all -p 127.0.0.1:8484:8484 --add-host=host.docker.internal:hos
 
 You also need [Tesseract](https://github.com/tesseract-ocr/tesseract) and [Ollama](https://ollama.com). The web app listens on 127.0.0.1 only and has no login, so expose it only on a network you trust.
 
+## Models
+
+| Job | Model | Licence |
+|---|---|---|
+| Printed pages, tables, binders; second reader for handwriting | [Granite Docling V2 2B](https://huggingface.co/ibm-granite/granite-docling-v2-2b) (500M on 4 GB cards) | Apache-2.0 |
+| Handwriting and sticky notes | Ollama `qwen4:35b-a3b-q4_K_M` (configurable: `vision_model`) | Apache-2.0 |
+| Routing pages (not transcription) | Tesseract 5 | Apache-2.0 |
+
+Why these: we tested eight reader setups on real handwriting and four parsers on messy printed pages. Results are summarised below; the full write-up, with exact revisions, per-page scores and end-to-end runs, is in **[BENCHMARKS.md](BENCHMARKS.md)**.
+
 ## Hardware
 
 Measured on our benchmarks (below). Both setups use Granite 2B for printed pages.
@@ -169,11 +179,11 @@ The sample covers exam papers, books, slides, magazines, textbooks and newspaper
 | **Granite 2B** | **0.166** | **0.83** | **0.78** | 12.3 | 6.9 |
 | Granite 500M | 0.176 | 0.77 | 0.72 | 11.2 | 2.9 |
 | Infinity-Parser2-Flash | 0.197 | 0.70 | 0.57 | 13.5 | 5.8 |
-| Qwen 35B (vision) | 0.253 | 0.78 | 0.70 | 57.9 | 5.0 (+CPU RAM) |
+| Qwen (Ollama `qwen4:35b-a3b-q4_K_M`) | 0.253 | 0.78 | 0.70 | 57.9 | 5.0 (+CPU RAM) |
 
 Granite 2B keeps structure best and costs only 10% more time than 500M, so it is now `default_preset`. Use 500M only on 4 GB cards. Qwen is the strongest handwriting reader but the weakest here.
 
-Re-run with `uv run python scripts/bench_printed.py run <engine>`, then `... score`. The benchmark data is not included; `scripts/` documents how to fetch it.
+Re-run with `uv run python scripts/bench_printed.py run <engine>`, then `... score`. The benchmark data is not included: `scripts/fetch_bench.sh` downloads it. Full method, per-page scores and end-to-end test results are in [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Limits to know
 
