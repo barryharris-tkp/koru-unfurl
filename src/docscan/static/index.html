@@ -3,149 +3,216 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DocScan</title>
+<title>DocScan · Koru AI</title>
+<link rel="icon" type="image/png" href="/static/brand/favicon.png">
 <style>
+  /* Koru AI Brand System v1: Forest / Night Green / Ink / Moss / Mint / Cream / Leaf / Teal, Geist + Geist Mono. */
+  @font-face { font-family: "Geist"; src: url("/static/fonts/Geist-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Geist Mono"; src: url("/static/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   :root {
-    --paper: #f6f3ec; --card: #fffdf8; --ink: #1d1b17; --muted: #6b665c; --rule: #ddd6c8;
-    --accent: #1f5f5b; --accent-ink: #fff; --warn: #9a5b13; --bad: #a3322a; --ok: #2f6b3a;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --forest: #0F5B43; --night: #071E16; --ink: #10271E; --moss: #3F5A4D; --mint: #EEF4EE;
+    --cream: #FBF1DF; --leaf: #296C33; --teal: #0C6B7A;
+    --ground: var(--mint); --card: #fff; --text: var(--ink); --soft: var(--moss); --line: #d5e2d7;
+    --accent: var(--forest); --accent-text: #fff; --link: var(--forest); --wash: var(--mint); --bad: #a3322a;
+    color-scheme: light dark;
+    --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --paper: #171614; --card: #201e1b; --ink: #ece7dc; --muted: #a39d90; --rule: #37332d;
-            --accent: #5fb3ac; --accent-ink: #10201f; --warn: #d9a05b; --bad: #e0786f; --ok: #7cbf86; }
+    :root { --ground: var(--night); --card: #0c281e; --text: #f4f5ef; --soft: #bccdc3; --line: #1d4535;
+            --link: #a9d19f; --wash: #071E16; --bad: #f0a097; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
-  main { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-           border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 28px; }
-  h1 { font: 600 34px/1 var(--serif); margin: 0; letter-spacing: -0.5px; }
-  h1 small { font: 15px var(--serif); font-style: italic; color: var(--muted); margin-left: 10px; letter-spacing: 0; }
-  #health { font-size: 13px; color: var(--muted); }
-  #health b { font-weight: 600; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
-  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
-  h2 { font: 600 13px var(--sans); text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 28px 0 10px; }
-  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; }
-  #drop { border: 2px dashed var(--rule); border-radius: 10px; padding: 36px 20px; text-align: center; cursor: pointer;
-          transition: border-color .15s, background .15s; background: var(--card); }
-  #drop.over, #drop:hover { border-color: var(--accent); }
-  #drop:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  #drop p { margin: 4px 0; }
-  #drop .big { font: 22px var(--serif); }
-  #drop .small { color: var(--muted); font-size: 14px; }
+  body { margin: 0; background: var(--ground); color: var(--text); font: 400 17px/1.55 var(--sans); }
+  a { color: var(--link); }
+  .label { font: 500 12px/1.4 var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--soft); }
+
+  /* top bar, like the brand sheet's header: white band, logo left, mono label right */
+  .top { background: var(--card); border-bottom: 1px solid var(--line); }
+  .top .in { max-width: 880px; margin: 0 auto; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+  .brand img { height: 34px; width: auto; display: block; }
+  .brand .product { border-left: 1px solid var(--line); padding-left: 16px; font: 700 20px/1 var(--sans); letter-spacing: -0.03em; color: var(--text); }
+  #health { line-height: 1.6; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; background: var(--soft); }
+  .dot.ok { background: var(--leaf); } .dot.warn { background: #c98a2b; }
+
+  main { max-width: 880px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* hero with the pixel field: once per layout, anchored top-right, never behind the logo */
+  .hero { position: relative; padding: 56px 0 8px; }
+  .hero h1 { font: 700 clamp(34px, 6vw, 52px)/1.05 var(--sans); letter-spacing: -0.03em; margin: 12px 0 14px; }
+  .hero p { margin: 0; max-width: 56ch; color: var(--soft); font-size: 18px; }
+  .pixels { position: absolute; top: 48px; right: 0; display: grid; grid-template-columns: repeat(8, 16px); gap: 4px; }
+  .pixels i { width: 16px; height: 16px; border-radius: 3px; background: var(--forest); }
+  @media (prefers-color-scheme: dark) { .pixels i { background: #2f7d5c; } }
+  @media (max-width: 720px) { .pixels { display: none; } }
+
+  section { margin-top: 36px; }
+  section > .label { display: block; margin-bottom: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; }
+
+  #drop { border: 1.5px dashed #9db8a6; border-radius: 12px; padding: 40px 20px; text-align: center; cursor: pointer;
+          background: var(--card); transition: border-color .15s, background .15s; }
+  #drop.over, #drop:hover { border-color: var(--forest); background: var(--wash); }
+  @media (prefers-color-scheme: dark) { #drop { border-color: #2d5a47; } #drop.over, #drop:hover { border-color: #a9d19f; } }
+  #drop:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+  #drop .big { font: 700 24px/1.2 var(--sans); letter-spacing: -0.02em; margin: 0 0 6px; }
+  #drop .small { color: var(--soft); font-size: 15px; margin: 0; }
   #files { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  #files li { background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-  #files button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
-  .choice { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
-  .choice + .choice { border-top: 1px solid var(--rule); }
-  .choice input { margin-top: 5px; accent-color: var(--accent); }
-  .choice .hint { color: var(--muted); font-size: 14px; display: block; }
-  #pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 4px 0 4px 28px; }
+  #files li { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 5px 6px 5px 12px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+  #files .st { font: 500 12px var(--mono); color: var(--soft); }
+  #files button { border: 0; background: none; color: var(--soft); cursor: pointer; font-size: 18px; line-height: 1; padding: 0 4px; border-radius: 4px; }
+  #files button:hover { color: var(--text); }
+
+  .choice { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; cursor: pointer; }
+  .choice + .choice { border-top: 1px solid var(--line); }
+  .choice input { margin-top: 6px; accent-color: var(--forest); }
+  .choice b { font-weight: 600; }
+  .choice .hint { color: var(--soft); font-size: 15px; display: block; }
+  #pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 6px 0 6px 28px; }
   #pick[hidden] { display: none; }
-  #pick label { font-size: 15px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
-  #pick input { accent-color: var(--accent); }
-  .actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; }
-  .btn { font: 600 16px var(--sans); border: 0; border-radius: 8px; padding: 12px 22px; cursor: pointer;
-         background: var(--accent); color: var(--accent-ink); }
-  .btn:disabled { opacity: .45; cursor: not-allowed; }
-  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--rule); padding: 8px 14px; font-size: 14px; }
-  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-  #error { color: var(--bad); font-size: 14px; }
+  #pick label { font-size: 16px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  #pick input { accent-color: var(--forest); }
+
+  .actions { margin-top: 22px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .btn { font: 600 16px/1 var(--sans); border: 1px solid transparent; border-radius: 8px; padding: 14px 22px; cursor: pointer;
+         background: var(--forest); color: #fff; text-decoration: none; display: inline-block; }
+  .btn:hover { background: #0b4a36; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--link); border-color: var(--line); padding: 9px 14px; font-size: 14px; }
+  .btn.ghost:hover { border-color: var(--link); }
+  .btn:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  #error { color: var(--bad); font-size: 15px; }
   #job[hidden], #results[hidden] { display: none; }
-  .stage { font: 20px var(--serif); margin: 0 0 10px; }
-  .bar { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
-  .bar i { display: block; height: 100%; width: 30%; background: var(--accent); animation: slide 1.4s ease-in-out infinite; }
+
+  .stage { font: 700 22px/1.25 var(--sans); letter-spacing: -0.02em; margin: 0 0 12px; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 30%; background: var(--forest); animation: slide 1.4s ease-in-out infinite; }
+  @media (prefers-color-scheme: dark) { .bar i { background: #a9d19f; } }
   .bar.still i { animation: none; width: 100%; }
   @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
   @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; opacity: .5; } }
-  details { margin-top: 12px; }
-  summary { cursor: pointer; color: var(--muted); font-size: 14px; }
-  pre { font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto;
-        background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; margin: 8px 0 0; }
-  .meta { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
-  .notes { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
-  .out { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
-  .out:first-of-type { border-top: 0; }
+  .meta { color: var(--soft); font-size: 15px; margin: 12px 0 0; }
+  .notes { margin: 14px 0 0; padding: 12px 16px 12px 32px; background: var(--cream); color: var(--ink); border-radius: 8px; font-size: 15px; }
+  .notes:empty { display: none; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; }
+  pre { font: 12.5px/1.55 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto;
+        background: var(--wash); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin: 10px 0 0; }
+
+  .out { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .out:first-of-type { border-top: 0; padding-top: 0; }
   .out .what { font-weight: 600; }
-  .out .file { color: var(--muted); font-size: 13px; font-family: var(--mono); }
-  .out .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--warn); margin-left: 6px; }
+  .out .file { font: 500 12.5px var(--mono); color: var(--soft); }
+  .out .tag { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: #fff; background: var(--teal); border-radius: 4px; padding: 2px 6px; margin-left: 8px; vertical-align: 2px; }
   .out .btns { display: flex; gap: 8px; flex-shrink: 0; }
-  #preview { margin-top: 16px; }
+
+  #preview { margin-top: 28px; }
   #preview[hidden] { display: none; }
-  #preview .doc { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 24px; max-height: 560px; overflow: auto; }
-  #preview .doc table { border-collapse: collapse; font-size: 14px; margin: 10px 0; }
-  #preview .doc th, #preview .doc td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; vertical-align: top; }
-  #preview .doc h1, #preview .doc h2 { font-family: var(--serif); text-transform: none; letter-spacing: 0; color: var(--ink); }
-  #preview .doc h2 { font-size: 20px; }
+  #ptitle { display: block; margin-bottom: 12px; }
+  #preview .doc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 28px 20px; max-height: 620px; overflow: auto; }
+  #preview .doc h1, #preview .doc h2, #preview .doc h3 { letter-spacing: -0.03em; line-height: 1.2; }
+  #preview .doc h1 { font-size: 28px; } #preview .doc h2 { font-size: 21px; } #preview .doc h3 { font-size: 17px; }
+  #preview .doc table { border-collapse: collapse; font-size: 14.5px; margin: 12px 0; width: 100%; }
+  #preview .doc th { text-align: left; font: 500 11.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--soft); }
+  #preview .doc th, #preview .doc td { border-bottom: 1px solid var(--line); padding: 8px 10px 8px 0; vertical-align: top; }
+  #preview .doc code { font: 13.5px var(--mono); }
+
   #recent { list-style: none; padding: 0; margin: 0; }
-  #recent li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 14px; }
-  #recent li:first-child { border-top: 0; }
-  #recent a { color: var(--ink); }
-  #recent .st { color: var(--muted); font-size: 13px; }
-  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
-  @media (max-width: 560px) { #pick { grid-template-columns: 1fr; } .out { flex-direction: column; align-items: flex-start; } }
+  #recent li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  #recent li:first-child { border-top: 0; padding-top: 0; }
+  #recent li:last-child { padding-bottom: 0; }
+  #recent a { color: var(--text); }
+  #recent .st { font: 500 12px var(--mono); color: var(--soft); white-space: nowrap; }
+
+  footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--soft); font-size: 14px; }
+  @media (max-width: 600px) { #pick { grid-template-columns: 1fr; } .out { flex-direction: column; align-items: flex-start; } #recent li { flex-direction: column; align-items: flex-start; gap: 2px; } }
 </style>
 </head>
 <body>
+<header class="top"><div class="in">
+  <a class="brand" href="/" aria-label="DocScan by Koru AI, home">
+    <picture>
+      <source srcset="/static/brand/koru-ai-reversed.png" media="(prefers-color-scheme: dark)">
+      <img src="/static/brand/koru-ai-primary.png" alt="Koru AI">
+    </picture>
+    <span class="product">DocScan</span>
+  </a>
+  <div id="health" class="label"><span class="dot"></span>Checking this machine…</div>
+</div></header>
+
 <main>
-  <header>
-    <h1>DocScan <small>paper in, AI-ready out</small></h1>
-    <div id="health"><span class="dot"></span>Checking this machine…</div>
-  </header>
-
-  <h2>1 · Files</h2>
-  <div id="drop" tabindex="0" role="button" aria-label="Choose files to scan">
-    <p class="big">Drop scans, photos or PDFs here</p>
-    <p class="small">or click to choose · handwritten notes, sticky-note walls, forms, binders</p>
-    <input id="picker" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.heic,.heif,.webp,.bmp">
-  </div>
-  <ul id="files"></ul>
-
-  <h2>2 · Output</h2>
-  <div class="card">
-    <label class="choice"><input type="radio" name="mode" value="auto" checked>
-      <span>Let DocScan decide <span class="hint">Clean text and AI-ready chunks always. Adds a workshop synthesis for notes and a procedure catalogue for how-to binders.</span></span></label>
-    <label class="choice"><input type="radio" name="mode" value="pick">
-      <span>I'll choose <span class="hint">Pick exactly which outputs you want.</span></span></label>
-    <div id="pick" hidden></div>
+  <div class="hero">
+    <span class="label">Document pipeline · Runs on this machine</span>
+    <h1>Paper in.<br>AI-ready out.</h1>
+    <p>Scans, phone photos and binders become clean text and searchable chunks. Nothing is uploaded anywhere, and anything the models are unsure of goes to a person to check.</p>
+    <div class="pixels" aria-hidden="true"></div>
   </div>
 
-  <div class="actions">
-    <button id="go" class="btn" disabled>Process files</button>
-    <span id="error" role="alert"></span>
-  </div>
+  <section>
+    <span class="label">01 · Files</span>
+    <div id="drop" tabindex="0" role="button" aria-label="Choose files to scan">
+      <p class="big">Drop scans, photos or PDFs here</p>
+      <p class="small">or click to choose · handwritten notes, sticky-note walls, forms, binders</p>
+      <input id="picker" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.heic,.heif,.webp,.bmp">
+    </div>
+    <ul id="files"></ul>
+  </section>
+
+  <section>
+    <span class="label">02 · Output</span>
+    <div class="card">
+      <label class="choice"><input type="radio" name="mode" value="auto" checked>
+        <span><b>Let DocScan decide</b> <span class="hint">Clean text and AI-ready chunks every time. A workshop synthesis when there are notes, and a procedure catalogue when there are how-to binders.</span></span></label>
+      <label class="choice"><input type="radio" name="mode" value="pick">
+        <span><b>I'll choose</b> <span class="hint">Pick exactly which outputs you want.</span></span></label>
+      <div id="pick" hidden></div>
+    </div>
+    <div class="actions">
+      <button id="go" class="btn" disabled>Process files</button>
+      <span id="error" role="alert"></span>
+    </div>
+  </section>
 
   <section id="job" hidden aria-live="polite">
-    <h2>3 · Progress</h2>
+    <span class="label">03 · Progress</span>
     <div class="card">
       <p class="stage" id="stage">Starting…</p>
       <div class="bar" id="bar"><i></i></div>
       <p class="meta" id="meta"></p>
       <ul class="notes" id="notes"></ul>
-      <details><summary>Details</summary><pre id="log"></pre></details>
+      <details><summary class="label">Details</summary><pre id="log"></pre></details>
     </div>
   </section>
 
   <section id="results" hidden>
-    <h2>4 · Results</h2>
+    <span class="label">04 · Results</span>
     <div class="card">
       <div id="outs"></div>
       <div class="actions"><a class="btn" id="zip" href="#">Download everything (.zip)</a>
         <button class="btn ghost" id="del">Delete this job's files</button></div>
     </div>
-    <div id="preview" hidden><h2 id="ptitle">Preview</h2><div class="doc" id="pdoc"></div></div>
+    <div id="preview" hidden><span class="label" id="ptitle">Preview</span><div class="doc" id="pdoc"></div></div>
   </section>
 
-  <h2>Recent jobs</h2>
-  <div class="card"><ul id="recent"><li class="st">None yet.</li></ul></div>
+  <section>
+    <span class="label">Recent jobs</span>
+    <div class="card"><ul id="recent"><li class="st">None yet.</li></ul></div>
+  </section>
 
-  <footer>Runs entirely on this machine: files and results stay in its job folder until you delete them.</footer>
+  <footer>
+    <span>Files and results stay in this machine's job folder until you delete them.</span>
+    <span class="label">Koru AI · DocScan · Apache-2.0</span>
+  </footer>
 </main>
 
 <script>
+(() => { const g = document.querySelector(".pixels"), cols = 8, rows = 4; let h = "";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const d = (cols - 1 - c) / (cols - 1) + r / (rows - 1) * 0.8;
+    h += `<i style="opacity:${Math.max(0.06, 1 - d * 0.62).toFixed(2)}"></i>`; }
+  g.innerHTML = h; })();
 const $ = (id) => document.getElementById(id);
 let chosen = [], current = null, timer = null;
 const KIND = { markdown: "Clean text", chunks: "AI-ready chunks", sops: "Procedure catalogue",

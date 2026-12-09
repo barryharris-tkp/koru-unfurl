@@ -32,7 +32,7 @@ def client(tmp_path, monkeypatch):
     import docscan.pipeline, docscan.sops
 
     monkeypatch.setattr(docscan.pipeline, "Pipeline", FakePipeline)
-    monkeypatch.setattr(docscan.sops, "build", lambda out, cfg, eng, log: (out / "sops.md").write_text("# Procedures"))
+    monkeypatch.setattr(docscan.sops, "build", lambda out, cfg, eng, log, label=None: (out / "sops.md").write_text(f"# Procedures — {label}"))
     return TestClient(web.create_app(Settings(), tmp_path))
 
 
@@ -51,6 +51,7 @@ def test_upload_runs_and_auto_picks_procedure_catalogue(client):
     assert job["status"] == "done", job
     kinds = {o["kind"] for o in job["outputs"]}
     assert kinds == {"markdown", "chunks", "sops"}
+    assert "Procedures — binder" in client.get(f"/api/jobs/{job['id']}/view/sops.md").text
     html = client.get(f"/api/jobs/{job['id']}/view/docs/binder-abc123/document.md").text
     assert "<h1>Binder</h1>" in html and "image" not in html
     assert client.get(f"/api/jobs/{job['id']}/zip").content[:2] == b"PK"

@@ -1,4 +1,4 @@
-# DocScan
+# DocScan by Koru AI
 
 **Paper in, AI-ready out. Nothing leaves your machine.**
 
@@ -196,3 +196,5 @@ Re-run with `uv run python scripts/bench_printed.py run <engine>`, then `... sco
 ## Licence
 
 Apache-2.0. The models keep their own licences: Granite Docling is Apache-2.0; check the licence of the vision model you pull into Ollama.
+
+The web app bundles the Geist and Geist Mono fonts (SIL Open Font License 1.1, see `src/docscan/static/fonts/OFL.txt`). The Koru AI name and logo are trademarks of Koru AI LLC and are not covered by the Apache-2.0 licence: if you fork DocScan to ship your own product, replace them.

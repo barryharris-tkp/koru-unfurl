@@ -24,6 +24,7 @@ from typing import Any
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from markdown_it import MarkdownIt
 from rich.text import Text
 
@@ -183,7 +184,7 @@ class Jobs:
             try:
                 from .sops import build
 
-                build(out, self.cfg, job.id, log=log)
+                build(out, self.cfg, job.id, log=log, label=job_label(job))
             except Exception as e:
                 job.notes.append(f"Procedure catalogue skipped: {e}")
         if "synthesis" in wanted:
@@ -192,10 +193,16 @@ class Jobs:
             try:
                 from .synthesize import synthesize
 
-                synthesize(out, self.cfg, job.id)
+                synthesize(out, self.cfg, job.id, label=job_label(job))
             except Exception as e:
                 job.notes.append(f"Workshop synthesis skipped: {e}")
         job.outputs = list_outputs(out, job.id, wanted)
+
+
+def job_label(job: Job) -> str:
+    """A heading for a job's catalogue or synthesis: its files, not its id."""
+    names = [Path(f).stem for f in job.files]
+    return names[0] if len(names) == 1 else f"{names[0]} + {len(names) - 1} more"
 
 
 def safe_name(name: str) -> str:
@@ -264,6 +271,7 @@ def create_app(cfg: Settings | None = None, data_dir: Path | None = None) -> Fas
     jobs = Jobs(data_dir or Path.home() / ".local/share/docscan/jobs", cfg)
     app = FastAPI(title="DocScan", docs_url=None, redoc_url=None)
     app.state.jobs = jobs
+    app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     def out_file(job_id: str, rel: str) -> Path:
         out = (jobs.dir(job_id) / "out").resolve()

@@ -156,7 +156,9 @@ def render(result: dict[str, Any], items: list[dict[str, Any]], engagement: str 
     return "\n".join(lines) + "\n"
 
 
-def synthesize(out: Path, cfg: Settings, engagement: str | None, include_printed: bool = False) -> Path:
+def synthesize(out: Path, cfg: Settings, engagement: str | None, include_printed: bool = False,
+               label: str | None = None) -> Path:
+    """`label` names the result in its heading; it defaults to the engagement."""
     if engagement is None:
         found = {json.loads(ln).get("engagement") for ln in (out / "chunks.jsonl").read_text().splitlines()}
         if len(found) > 1:
@@ -173,5 +175,5 @@ def synthesize(out: Path, cfg: Settings, engagement: str | None, include_printed
     name = f"synthesis-{safe}" if safe else "synthesis"
     (out / f"{name}.json").write_text(json.dumps({"items": items, "result": result}, indent=2, ensure_ascii=False))
     path = out / f"{name}.md"
-    path.write_text(render(result, items, engagement))
+    path.write_text(render(result, items, label or engagement))
     return path

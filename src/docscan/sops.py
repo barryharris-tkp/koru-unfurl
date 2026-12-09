@@ -218,7 +218,7 @@ def card(sec: Section, sop: dict[str, Any], truncated: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build(out: Path, cfg: Settings, engagement: str | None, log=print) -> Path:
+def build(out: Path, cfg: Settings, engagement: str | None, log=print, label: str | None = None) -> Path:
     if engagement is None:
         found = {json.loads(m.read_text()).get("engagement") for m in (out / "docs").glob("*/manifest.json")}
         if len(found) > 1:
@@ -259,7 +259,8 @@ def build(out: Path, cfg: Settings, engagement: str | None, log=print) -> Path:
         index.append(sop | {"_name": name, "_pages": f"{sec.first}–{sec.last}", "_src": sec.source, "_review": sec.needs_review})
         log(f"  {sec.source} p{sec.first}-{sec.last}: {sop.get('title') or sec.title} ({len(sop.get('steps', []))} steps)")
     (out / "sops.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in records))
-    lines = [f"# Procedure catalogue{' — ' + engagement if engagement else ''}", "",
+    title = label or engagement
+    lines = [f"# Procedure catalogue{' — ' + title if title else ''}", "",
              f"{len(index)} procedures from {len({i['_src'] for i in index})} file(s). ⚠ = some pages need a human check.", "",
              "| Procedure | Type | Owner | Systems | Steps | Automation ideas | Source |", "|---|---|---|---|---|---|---|"]
     for i in index:
