@@ -1,7 +1,7 @@
 """Binders of how-to documents -> a catalogue of procedures (SOPs).
 
 A scanned binder is usually one long PDF holding many procedures. This step
-works on the output of `docscan run`:
+works on the output of `unfurl run`:
 
 1. split each document into procedures: a blank page is a separator, and a
    small LLM call per page decides whether that page starts a new procedure;
@@ -226,7 +226,7 @@ def build(out: Path, cfg: Settings, engagement: str | None, log=print, label: st
     llm = VisionLLM(cfg)
     sections = split(out, cfg, engagement, llm)
     if not sections:
-        raise RuntimeError("No transcribed pages found. Run `docscan run` first.")
+        raise RuntimeError("No transcribed pages found. Run `unfurl run` first.")
     log(f"{len(sections)} section(s) found")
     folder = out / "sops"
     folder.mkdir(exist_ok=True)

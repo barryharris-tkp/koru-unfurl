@@ -1,4 +1,4 @@
-"""Command line: docscan serve | run | synthesize | sops | doctor."""
+"""Command line: unfurl serve | run | synthesize | sops | doctor."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def run(
     kind: Optional[Kind] = typer.Option(None, "--kind", help="Skip detection and force a route"),
     critical: list[str] = typer.Option([], "--critical", help="Glob(s) of files that go straight to the 2B model"),
     force: bool = typer.Option(False, "--force", help="Reprocess files already done"),
-    config: Optional[Path] = typer.Option(None, "--config", "-c", help="docscan.yaml"),
+    config: Optional[Path] = typer.Option(None, "--config", "-c", help="unfurl.yaml"),
 ):
     """Transcribe inputs into markdown/JSON, RAG chunks and a review queue."""
     from .pipeline import Pipeline
@@ -72,7 +72,7 @@ def sops(
 def serve(
     host: str = typer.Option("127.0.0.1", help="Use 0.0.0.0 only on a network you trust: there is no login"),
     port: int = typer.Option(8484),
-    data: Path = typer.Option(Path.home() / ".local/share/docscan/jobs", help="Where uploads and results are kept"),
+    data: Path = typer.Option(Path.home() / ".local/share/koru-unfurl/jobs", help="Where uploads and results are kept"),
     config: Optional[Path] = typer.Option(None, "--config", "-c"),
 ):
     """Start the web app: drop files in a browser, get outputs back."""
@@ -80,7 +80,7 @@ def serve(
 
     from .web import create_app
 
-    console.print(f"DocScan is running at [bold]http://{host}:{port}[/]  (Ctrl+C to stop)")
+    console.print(f"Koru Unfurl is running at [bold]http://{host}:{port}[/]  (Ctrl+C to stop)")
     uvicorn.run(create_app(Settings.load(config), data), host=host, port=port, log_level="warning")
 
 

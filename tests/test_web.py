@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from docscan import web
-from docscan.config import Settings
+from koru_unfurl import web
+from koru_unfurl.config import Settings
 
 
 class FakePipeline:
@@ -29,10 +29,10 @@ class FakePipeline:
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    import docscan.pipeline, docscan.sops
+    import koru_unfurl.pipeline, koru_unfurl.sops
 
-    monkeypatch.setattr(docscan.pipeline, "Pipeline", FakePipeline)
-    monkeypatch.setattr(docscan.sops, "build", lambda out, cfg, eng, log, label=None: (out / "sops.md").write_text(f"# Procedures — {label}"))
+    monkeypatch.setattr(koru_unfurl.pipeline, "Pipeline", FakePipeline)
+    monkeypatch.setattr(koru_unfurl.sops, "build", lambda out, cfg, eng, log, label=None: (out / "sops.md").write_text(f"# Procedures — {label}"))
     return TestClient(web.create_app(Settings(), tmp_path))
 
 

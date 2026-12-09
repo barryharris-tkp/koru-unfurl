@@ -13,7 +13,7 @@ Measured 2026-12-08 on one workstation. Per-page scores are in [`benchmarks/`](b
 
 ## Models
 
-| Role in DocScan | Model | Revision | Licence |
+| Role in Unfurl | Model | Revision | Licence |
 |---|---|---|---|
 | **Printed pages (default)** and handwriting checker | [`ibm-granite/granite-docling-v2-2b`](https://huggingface.co/ibm-granite/granite-docling-v2-2b) | `1188de9c73` | Apache-2.0 |
 | Printed pages on 4 GB cards | [`ibm-granite/granite-docling-v2-500m`](https://huggingface.co/ibm-granite/granite-docling-v2-500m) | `5c755096c2` | Apache-2.0 |
@@ -50,7 +50,7 @@ Metrics:
 
 ### Review check: does a second reader catch the bad pages?
 
-DocScan reads handwriting twice and sends a page to review when the two readings differ on more than a set share of characters. In the table below, "bad" means a page with CER above 0.15.
+Unfurl reads handwriting twice and sends a page to review when the two readings differ on more than a set share of characters. In the table below, "bad" means a page with CER above 0.15.
 
 | Setup | Reader | Checker | Threshold | Sent to review | Bad pages caught | CER of pages that pass |
 |---|---|---|---|---|---|---|
@@ -61,7 +61,7 @@ DocScan reads handwriting twice and sends a page to review when the two readings
 
 - Disagreement between Qwen and Granite 2B tracks Qwen's real error (Spearman ρ 0.74–0.78).
 - The models' own confidence scores were useless as a review signal: they were 0.95–1.0 on almost every page.
-- The 8 GB setup is measured, but DocScan can't yet use Infinity-Parser as its main reader.
+- The 8 GB setup is measured, but Unfurl can't yet use Infinity-Parser as its main reader.
 
 ## 2. Printed pages: OmniDocBench, 81 pages
 
@@ -101,9 +101,9 @@ Metrics:
 
 | Run | Input | Result |
 |---|---|---|
-| `docscan run samples/` | 5 synthetic files: invoice scan, job-folder PDF, interview notes photo, to-do scribbles, sticky-note wall | Every page routed and transcribed. Both handwriting samples passed the two-reader check. |
-| `docscan run samples_binder/`, then `docscan sops` | 8-page office binder (generated, crooked scan): cover, contents, two-page SOP with a table, blank separator, two SOPs, a checklist | 0 pages to review. **All 4 procedures split correctly**, including the one spanning two pages. The cover and contents were listed separately, not given cards. Each card has steps with page citations, owner, systems, forms, gaps (for example, it flagged an undefined "as usual") and automation ideas. Granite 2B took 2–4 s per page; the catalogue took about 2 min (Qwen). |
-| Web app (`docscan serve`), Auto mode | Binder PDF + sticky-note wall + handwritten to-do list, uploaded together | 10 pages in 257 s. Auto mode picked clean text, chunks, a procedure catalogue and a workshop synthesis, which is all four outputs. 0 pages to review. |
+| `unfurl run samples/` | 5 synthetic files: invoice scan, job-folder PDF, interview notes photo, to-do scribbles, sticky-note wall | Every page routed and transcribed. Both handwriting samples passed the two-reader check. |
+| `unfurl run samples_binder/`, then `unfurl sops` | 8-page office binder (generated, crooked scan): cover, contents, two-page SOP with a table, blank separator, two SOPs, a checklist | 0 pages to review. **All 4 procedures split correctly**, including the one spanning two pages. The cover and contents were listed separately, not given cards. Each card has steps with page citations, owner, systems, forms, gaps (for example, it flagged an undefined "as usual") and automation ideas. Granite 2B took 2–4 s per page; the catalogue took about 2 min (Qwen). |
+| Web app (`unfurl serve`), Auto mode | Binder PDF + sticky-note wall + handwritten to-do list, uploaded together | 10 pages in 257 s. Auto mode picked clean text, chunks, a procedure catalogue and a workshop synthesis, which is all four outputs. 0 pages to review. |
 
 Two bugs these runs found, now fixed:
 - A short, clean printed page (a contents page) was sent down the handwriting route.

@@ -1,6 +1,6 @@
 """Local web app: drop files in, get AI-ready outputs back.
 
-`docscan serve` starts it on 127.0.0.1 so nothing is reachable from the network
+`unfurl serve` starts it on 127.0.0.1 so nothing is reachable from the network
 unless you choose otherwise. Jobs run one at a time (they share the GPU), and each
 job keeps its uploads and outputs in its own folder under the data directory,
 which the Delete button removes.
@@ -74,7 +74,7 @@ class Jobs:
         self.lock = threading.Lock()
         self.queue: queue.Queue[str] = queue.Queue()
         self._load()
-        threading.Thread(target=self._worker, daemon=True, name="docscan-worker").start()
+        threading.Thread(target=self._worker, daemon=True, name="unfurl-worker").start()
 
     # ---------- storage ----------
     def dir(self, job_id: str) -> Path:
@@ -268,8 +268,8 @@ def list_outputs(out: Path, job_id: str, wanted: list[str]) -> list[dict[str, st
 
 def create_app(cfg: Settings | None = None, data_dir: Path | None = None) -> FastAPI:
     cfg = cfg or Settings.load(None)
-    jobs = Jobs(data_dir or Path.home() / ".local/share/docscan/jobs", cfg)
-    app = FastAPI(title="DocScan", docs_url=None, redoc_url=None)
+    jobs = Jobs(data_dir or Path.home() / ".local/share/koru-unfurl/jobs", cfg)
+    app = FastAPI(title="Koru Unfurl", docs_url=None, redoc_url=None)
     app.state.jobs = jobs
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -343,7 +343,7 @@ def create_app(cfg: Settings | None = None, data_dir: Path | None = None) -> Fas
                 if p.is_file():
                     zf.write(p, p.relative_to(out).as_posix())
         buf.seek(0)
-        headers = {"Content-Disposition": f'attachment; filename="docscan-{job_id}.zip"'}
+        headers = {"Content-Disposition": f'attachment; filename="unfurl-{job_id}.zip"'}
         return StreamingResponse(buf, media_type="application/zip", headers=headers)
 
     @app.delete("/api/jobs/{job_id}")

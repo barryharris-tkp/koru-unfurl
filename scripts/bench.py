@@ -64,14 +64,14 @@ def images() -> list[Path]:
 
 
 def load(p: Path):
-    from docscan.ingest import load_pages
+    from koru_unfurl.ingest import load_pages
 
     return next(load_pages(p, 200, 2400)).image
 
 
 def engine_qwen():
-    from docscan.config import Settings
-    from docscan.handwriting import VisionLLM
+    from koru_unfurl.config import Settings
+    from koru_unfurl.handwriting import VisionLLM
 
     v = VisionLLM(Settings())
     return lambda p: (lambda r: r.data.get("markdown", ""))(v.page(load(p)))
@@ -79,8 +79,8 @@ def engine_qwen():
 
 def engine_granite(preset: str, tasks: list[str] | None = None):
     def make():
-        from docscan.config import Settings
-        from docscan.granite import Granite
+        from koru_unfurl.config import Settings
+        from koru_unfurl.granite import Granite
 
         g = Granite(preset, Settings(), tasks=tasks)
         tmp = RESULTS / "_tmp.png"

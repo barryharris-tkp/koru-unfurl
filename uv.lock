@@ -488,57 +488,6 @@ standard = [
 ]
 
 [[package]]
-name = "docscan"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "docling" },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "opencv-python-headless" },
-    { name = "pillow" },
-    { name = "pillow-heif" },
-    { name = "pytesseract" },
-    { name = "python-multipart" },
-    { name = "pyyaml" },
-    { name = "rapidfuzz" },
-    { name = "rich" },
-    { name = "transformers" },
-    { name = "typer" },
-    { name = "uvicorn" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "scipy" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "docling", specifier = ">=2.157.0" },
-    { name = "fastapi", specifier = ">=0.166.0" },
-    { name = "httpx", specifier = ">=0.29.0" },
-    { name = "opencv-python-headless", specifier = ">=5.1.0.95" },
-    { name = "pillow", specifier = ">=13.0.0" },
-    { name = "pillow-heif", specifier = ">=1.9.0" },
-    { name = "pytesseract", specifier = ">=0.3.13" },
-    { name = "python-multipart", specifier = ">=0.0.34" },
-    { name = "pyyaml", specifier = ">=6.0.4" },
-    { name = "rapidfuzz", specifier = ">=3.14.7" },
-    { name = "rich", specifier = ">=15.0.0" },
-    { name = "transformers", specifier = ">=5.23" },
-    { name = "typer", specifier = ">=0.27.3" },
-    { name = "uvicorn", specifier = ">=0.56.0" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=9.2.0" },
-    { name = "scipy", specifier = ">=1.18.1" },
-]
-
-[[package]]
 name = "et-xmlfile"
 version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
@@ -847,6 +796,57 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/c7/21/4d01196f217ed298371f6f31d11a973d3cdffb0b0a7239495915990f70b2/kernels-0.19.1-cp315-abi3.abi3t-win32.whl", hash = "sha256:3b2f4eddecc1e6bdd8268bc55311c813813370e8ff19e55103d2efadb474885a", size = 2229001, upload-time = "2026-11-27T12:54:45.324Z" },
     { url = "https://files.pythonhosted.org/packages/48/5d/324ea10dca9456f5e315e593ef79278af0e154295072fc42b396344e00ec/kernels-0.19.1-cp315-abi3.abi3t-win_amd64.whl", hash = "sha256:0b048108bbbc2eccb23dc570501b9ad9d8aab5f8bedfb32bcbc8e461374f1a61", size = 2677998, upload-time = "2026-11-27T12:54:46.861Z" },
     { url = "https://files.pythonhosted.org/packages/87/bf/5d724326026269c19346194e07417cc091a83a5bc8caee30fd4a3953ea3f/kernels-0.19.1-cp315-abi3.abi3t-win_arm64.whl", hash = "sha256:ef17f07c799993bbc6c1a92df14e252e029f9fd35b35f0bf783cc1cf100037f5", size = 2613639, upload-time = "2026-11-27T12:54:48.513Z" },
+]
+
+[[package]]
+name = "koru-unfurl"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "docling" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "opencv-python-headless" },
+    { name = "pillow" },
+    { name = "pillow-heif" },
+    { name = "pytesseract" },
+    { name = "python-multipart" },
+    { name = "pyyaml" },
+    { name = "rapidfuzz" },
+    { name = "rich" },
+    { name = "transformers" },
+    { name = "typer" },
+    { name = "uvicorn" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "scipy" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "docling", specifier = ">=2.157.0" },
+    { name = "fastapi", specifier = ">=0.166.0" },
+    { name = "httpx", specifier = ">=0.29.0" },
+    { name = "opencv-python-headless", specifier = ">=5.1.0.95" },
+    { name = "pillow", specifier = ">=13.0.0" },
+    { name = "pillow-heif", specifier = ">=1.9.0" },
+    { name = "pytesseract", specifier = ">=0.3.13" },
+    { name = "python-multipart", specifier = ">=0.0.34" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "rapidfuzz", specifier = ">=3.14.7" },
+    { name = "rich", specifier = ">=15.0.0" },
+    { name = "transformers", specifier = ">=5.23" },
+    { name = "typer", specifier = ">=0.27.3" },
+    { name = "uvicorn", specifier = ">=0.56.0" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=9.2.0" },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [[package]]

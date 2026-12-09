@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DocScan · Koru AI</title>
+<title>Koru Unfurl</title>
 <link rel="icon" type="image/png" href="/static/brand/favicon.png">
 <style>
   /* Koru AI Brand System v1: Forest / Night Green / Ink / Moss / Mint / Cream / Leaf / Teal, Geist + Geist Mono. */
@@ -132,12 +132,12 @@
 </head>
 <body>
 <header class="top"><div class="in">
-  <a class="brand" href="/" aria-label="DocScan by Koru AI, home">
+  <a class="brand" href="/" aria-label="Koru Unfurl, home">
     <picture>
       <source srcset="/static/brand/koru-ai-reversed.png" media="(prefers-color-scheme: dark)">
       <img src="/static/brand/koru-ai-primary.png" alt="Koru AI">
     </picture>
-    <span class="product">DocScan</span>
+    <span class="product">Unfurl</span>
   </a>
   <div id="health" class="label"><span class="dot"></span>Checking this machine…</div>
 </div></header>
@@ -164,7 +164,7 @@
     <span class="label">02 · Output</span>
     <div class="card">
       <label class="choice"><input type="radio" name="mode" value="auto" checked>
-        <span><b>Let DocScan decide</b> <span class="hint">Clean text and AI-ready chunks every time. A workshop synthesis when there are notes, and a procedure catalogue when there are how-to binders.</span></span></label>
+        <span><b>Let Unfurl decide</b> <span class="hint">Clean text and AI-ready chunks every time. A workshop synthesis when there are notes, and a procedure catalogue when there are how-to binders.</span></span></label>
       <label class="choice"><input type="radio" name="mode" value="pick">
         <span><b>I'll choose</b> <span class="hint">Pick exactly which outputs you want.</span></span></label>
       <div id="pick" hidden></div>
@@ -203,7 +203,7 @@
 
   <footer>
     <span>Files and results stay in this machine's job folder until you delete them.</span>
-    <span class="label">Koru AI · DocScan · Apache-2.0</span>
+    <span class="label">Koru AI · Unfurl · Apache-2.0</span>
   </footer>
 </main>
 
@@ -278,6 +278,7 @@ $("go").addEventListener("click", async () => {
 
 function open(id) {
   current = id; clearInterval(timer);
+  history.replaceState(null, "", "#job=" + id);
   $("job").hidden = false; $("results").hidden = true; $("preview").hidden = true;
   poll(); timer = setInterval(poll, 1500);
   $("job").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -334,7 +335,7 @@ $("outs").addEventListener("click", e => { const b = e.target.closest("[data-vie
 $("del").addEventListener("click", async () => {
   if (!confirm("Delete this job's uploads and results from this machine? This can't be undone.")) return;
   try { await api(`/api/jobs/${current}`, { method: "DELETE" }); } catch (e) { $("error").textContent = e.message; return; }
-  current = null; $("job").hidden = true; $("results").hidden = true; recent();
+  current = null; history.replaceState(null, "", "/"); $("job").hidden = true; $("results").hidden = true; recent();
 });
 
 async function recent() {
@@ -345,6 +346,8 @@ async function recent() {
 }
 $("recent").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); open(a.dataset.open); } });
 recent();
+const fromLink = location.hash.match(/^#job=([0-9a-f]{12})$/);
+if (fromLink) open(fromLink[1]);
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-# Copy to docscan.yaml (picked up automatically) or pass with -c.
+# Copy to unfurl.yaml (picked up automatically) or pass with -c.
 default_preset: granite_docling_v2_2b  # 500m for 4 GB cards
 escalation_preset: granite_docling_v2_2b
 docling_engine: transformers          # or "api" with docling_api_url (vLLM server)

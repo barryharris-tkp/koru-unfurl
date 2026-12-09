@@ -7,5 +7,5 @@ out*/
 bench/
 # internal business documents
 internal/
-docscan.yaml
+unfurl.yaml
 .claude/

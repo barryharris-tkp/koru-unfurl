@@ -1,5 +1,5 @@
 [project]
-name = "docscan"
+name = "koru-unfurl"
 version = "0.1.0"
 license = "Apache-2.0"
 description = "Paper in, AI-ready out: local document scanning for handwriting, sticky notes, forms and binders."
@@ -26,7 +26,8 @@ dependencies = [
 ]
 
 [project.scripts]
-docscan = "docscan:main"
+unfurl = "koru_unfurl:main"
+docscan = "koru_unfurl:main"  # old name, kept as an alias
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]

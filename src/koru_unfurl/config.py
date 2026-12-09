@@ -1,4 +1,4 @@
-"""Settings for a DocScan run, loaded from an optional docscan.yaml."""
+"""Settings for a Koru Unfurl run, loaded from an optional unfurl.yaml."""
 
 from __future__ import annotations
 
@@ -70,16 +70,16 @@ class Settings:
     @classmethod
     def load(cls, path: Path | None) -> "Settings":
         if path is None:
-            default = Path("docscan.yaml")
+            default = Path("unfurl.yaml")
             path = default if default.exists() else None
         data = (yaml.safe_load(path.read_text()) or {}) if path else {}
         known = {f.name: f for f in fields(cls)}
         unknown = set(data) - set(known)
         if unknown:
             raise ValueError(f"Unknown settings in {path}: {sorted(unknown)}")
-        # DOCSCAN_<SETTING> environment variables win over the file (handy in Docker).
+        # UNFURL_<SETTING> environment variables win over the file (handy in Docker).
         for name, f in known.items():
-            raw = os.environ.get(f"DOCSCAN_{name.upper()}")
+            raw = os.environ.get(f"UNFURL_{name.upper()}")
             if raw is not None:
                 data[name] = yaml.safe_load(raw) if f.type not in ("str", str) else raw
         cfg = cls(**data)
@@ -95,5 +95,5 @@ class Settings:
             if host not in local and not self.allow_remote_endpoints:
                 raise ValueError(
                     f"{url} is not on this machine, so client images would be sent there. "
-                    "Set allow_remote_endpoints: true in docscan.yaml only for a host you control."
+                    "Set allow_remote_endpoints: true in unfurl.yaml only for a host you control."
                 )

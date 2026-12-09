@@ -16,7 +16,7 @@ from statistics import mean
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).resolve().parents[1] / "src")]
 import bench  # noqa: E402
 
-from docscan.second_reader import disagreement  # noqa: E402
+from koru_unfurl.second_reader import disagreement  # noqa: E402
 
 OUT = bench.ROOT / "benchmarks"
 BAD = 0.15  # a page with more than 15% of characters wrong counts as badly read

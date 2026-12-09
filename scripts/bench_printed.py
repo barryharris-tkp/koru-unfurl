@@ -39,8 +39,8 @@ bench.images = images
 
 def engine_qwen_doc():
     """Qwen with a document-conversion prompt (the pipeline's prompt is for handwriting)."""
-    from docscan.config import Settings
-    from docscan.handwriting import PAGE_SCHEMA, VisionLLM
+    from koru_unfurl.config import Settings
+    from koru_unfurl.handwriting import PAGE_SCHEMA, VisionLLM
 
     prompt = (
         "Convert this document page to markdown. Keep the reading order. Use # headings for "

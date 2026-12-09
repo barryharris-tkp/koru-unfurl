@@ -1,10 +1,22 @@
-# DocScan by Koru AI
+<p align="center"><img src="docs/banner.png" alt="Koru Unfurl: paper in, AI-ready out" width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="Licence: Apache-2.0" src="https://img.shields.io/badge/licence-Apache--2.0-0F5B43"></a>
+  <img alt="Runs locally" src="https://img.shields.io/badge/runs-100%25%20local-296C33">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/python-3.13-3F5A4D">
+  <a href="BENCHMARKS.md"><img alt="Benchmarks" src="https://img.shields.io/badge/benchmarks-GNHK%20%C2%B7%20OmniDocBench-0C6B7A"></a>
+</p>
+
+# Koru Unfurl
 
 **Paper in, AI-ready out. Nothing leaves your machine.**
 
-DocScan turns scans and phone photos of handwritten notes, sticky-note walls, forms and binders of how-to documents into clean Markdown, structured JSON and chunks ready for search or a chatbot. It also flags every page a person should double-check. Everything runs locally on open models: Granite Docling (Apache-2.0) for printed pages and a local vision model through Ollama for handwriting.
+Unfurl turns scans and phone photos of handwritten notes, sticky-note walls, forms and binders of how-to documents into clean Markdown, structured JSON and chunks ready for search or a chatbot. It also flags every page a person should double-check. Everything runs locally on open models: Granite Docling (Apache-2.0) for printed pages and a local vision model through Ollama for handwriting.
 
-Drop files into the web app, or use the command line. DocScan picks the outputs from what it finds:
+Drop files into the web app, or use the command line. Unfurl picks the outputs from what it finds:
+
+<p align="center"><img src="docs/screenshot.png" alt="The Unfurl web app: drop files, let Unfurl pick the outputs" width="760"></p>
+
 
 | You give it | You get |
 |---|---|
@@ -16,20 +28,20 @@ Drop files into the web app, or use the command line. DocScan picks the outputs 
 ## Quick start
 
 ```bash
-git clone <this repo> && cd DocScan
+git clone https://github.com/barryharris-tkp/koru-unfurl.git && cd koru-unfurl
 uv sync
 uv run hf download ibm-granite/granite-docling-v2-2b
 ollama pull <vision model>          # see "Hardware" below
-uv run docscan doctor               # checks Tesseract, GPU, models
-uv run docscan serve                # open http://127.0.0.1:8484
+uv run unfurl doctor               # checks Tesseract, GPU, models
+uv run unfurl serve                # open http://127.0.0.1:8484
 ```
 
 Or with Docker and an NVIDIA GPU (Ollama runs on the host):
 
 ```bash
-docker build -t docscan .
+docker build -t koru-unfurl .
 docker run --gpus all -p 127.0.0.1:8484:8484 --add-host=host.docker.internal:host-gateway \
-  -e DOCSCAN_OLLAMA_URL=http://host.docker.internal:11434 -v docscan-data:/data docscan
+  -e UNFURL_OLLAMA_URL=http://host.docker.internal:11434 -v unfurl-data:/data koru-unfurl
 ```
 
 You also need [Tesseract](https://github.com/tesseract-ocr/tesseract) and [Ollama](https://ollama.com). The web app listens on 127.0.0.1 only and has no login, so expose it only on a network you trust.
@@ -108,13 +120,13 @@ Use `--critical "contract*"` to send high-stakes files straight to the 2B.
 ## Command line
 
 ```bash
-uv run docscan run ./scans -o ./out -e project-x     # transcribe a folder
-uv run docscan synthesize -o ./out -e project-x      # workshop synthesis from notes
-uv run docscan sops -o ./out -e project-x            # procedure catalogue from binders
-uv run docscan run whiteboard.jpg -o ./out --kind handwritten   # force a route
+uv run unfurl run ./scans -o ./out -e project-x     # transcribe a folder
+uv run unfurl synthesize -o ./out -e project-x      # workshop synthesis from notes
+uv run unfurl sops -o ./out -e project-x            # procedure catalogue from binders
+uv run unfurl run whiteboard.jpg -o ./out --kind handwritten   # force a route
 ```
 
-Re-running is cheap: files already processed with the same settings are skipped. Use `--force` to reprocess after a model upgrade. Settings are in `docscan.example.yaml`; copy it to `docscan.yaml` or pass `-c`.
+The old `docscan` command still works as an alias. Re-running is cheap: files already processed with the same settings are skipped. Use `--force` to reprocess after a model upgrade. Settings are in `unfurl.example.yaml`; copy it to `unfurl.yaml` or pass `-c`.
 
 ### Output layout
 
@@ -197,4 +209,4 @@ Re-run with `uv run python scripts/bench_printed.py run <engine>`, then `... sco
 
 Apache-2.0. The models keep their own licences: Granite Docling is Apache-2.0; check the licence of the vision model you pull into Ollama.
 
-The web app bundles the Geist and Geist Mono fonts (SIL Open Font License 1.1, see `src/docscan/static/fonts/OFL.txt`). The Koru AI name and logo are trademarks of Koru AI LLC and are not covered by the Apache-2.0 licence: if you fork DocScan to ship your own product, replace them.
+The web app bundles the Geist and Geist Mono fonts (SIL Open Font License 1.1, see `src/koru_unfurl/static/fonts/OFL.txt`). The Koru AI name and logo are trademarks of Koru AI LLC and are not covered by the Apache-2.0 licence: if you fork Unfurl to ship your own product, replace them.

@@ -3,11 +3,11 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from docscan.config import Settings
-from docscan.granite import GraniteResult
-from docscan.outputs import board_markdown, group_notes, split_markdown
-from docscan.preprocess import find_stickies, prepare, skew_angle
-from docscan.verify import duplicate_line_ratio, ragged_tables, repeated_ngram, verify_granite
+from koru_unfurl.config import Settings
+from koru_unfurl.granite import GraniteResult
+from koru_unfurl.outputs import board_markdown, group_notes, split_markdown
+from koru_unfurl.preprocess import find_stickies, prepare, skew_angle
+from koru_unfurl.verify import duplicate_line_ratio, ragged_tables, repeated_ngram, verify_granite
 
 CFG = Settings()
 VOCAB = {"alpha", "bravo", "charlie", "delta", "echo", "foxtrot", "golf", "hotel", "india", "juliet", "kilo", "lima"}
@@ -101,7 +101,7 @@ def test_skew_detected():
 
 
 def test_numeric_page_is_checked():
-    from docscan.verify import tokens
+    from koru_unfurl.verify import tokens
     vocab = tokens("$2,422.00 $247.04 $2,669.04 NF-20871 12/03/2026 1,520.00 180.00 222.00 500.00")
     assert "242200" in vocab and len(vocab) >= 8
     assert not verify_granite(result("Total due: $9,999.00"), vocab, 30, CFG).ok
@@ -113,8 +113,8 @@ def test_empty_output_on_wordy_page_fails():
 
 
 def test_logos_on_a_printed_page_are_not_a_board():
-    from docscan.classify import Kind, classify
-    from docscan.preprocess import Prepared, StickyNote
+    from koru_unfurl.classify import Kind, classify
+    from koru_unfurl.preprocess import Prepared, StickyNote
 
     img = Image.new("RGB", (1700, 2200), "white")
     d = ImageDraw.Draw(img)
@@ -130,7 +130,7 @@ def test_logos_on_a_printed_page_are_not_a_board():
 
 
 def test_discover_skips_output_folder_and_resource_forks(tmp_path):
-    from docscan.ingest import discover
+    from koru_unfurl.ingest import discover
     (tmp_path / "in").mkdir()
     Image.new("RGB", (10, 10)).save(tmp_path / "in" / "a.png")
     Image.new("RGB", (10, 10)).save(tmp_path / "in" / "._a.png")
@@ -149,7 +149,7 @@ def test_remote_endpoint_refused():
 
 
 def test_corrupt_file_is_recorded_not_fatal(tmp_path):
-    from docscan.pipeline import Pipeline
+    from koru_unfurl.pipeline import Pipeline
     bad = tmp_path / "broken.pdf"
     bad.write_bytes(b"%PDF-1.4 not really")
     out = tmp_path / "out"
@@ -160,7 +160,7 @@ def test_corrupt_file_is_recorded_not_fatal(tmp_path):
 
 def test_newer_version_of_a_source_supersedes_older(tmp_path):
     import json
-    from docscan.outputs import rebuild_indexes
+    from koru_unfurl.outputs import rebuild_indexes
     for slug, stamp in [("a-11111111", "2026-12-01T00:00:00+00:00"), ("a-22222222", "2026-12-02T00:00:00+00:00")]:
         d = tmp_path / "docs" / slug
         d.mkdir(parents=True)
@@ -187,7 +187,7 @@ def test_blurry_photo_scores_low():
 
 
 def test_disagreement_ignores_markdown_and_markers():
-    from docscan.second_reader import disagreement
+    from koru_unfurl.second_reader import disagreement
 
     a = "- **Call Dave** about [budget?]\n- Book room"
     b = "Call Dave about budget\nBook room"
@@ -198,9 +198,9 @@ def test_disagreement_ignores_markdown_and_markers():
 
 
 def test_readers_disagreeing_sends_page_to_review(tmp_path):
-    from docscan.pipeline import Page, Pipeline
-    from docscan.classify import Kind, PageSignals
-    from docscan.second_reader import Reading
+    from koru_unfurl.pipeline import Page, Pipeline
+    from koru_unfurl.classify import Kind, PageSignals
+    from koru_unfurl.second_reader import Reading
 
     pipe = Pipeline(Settings(), tmp_path, log=lambda _: None)
     sig = PageSignals(kind=Kind.HANDWRITTEN, reason="test", words=10, strong_words=0, strong_ratio=0.0, ocr_vocab=set())
@@ -218,7 +218,7 @@ def test_readers_disagreeing_sends_page_to_review(tmp_path):
 def test_binder_split_uses_blank_pages_and_llm_boundaries(tmp_path):
     import json
 
-    from docscan.sops import card, split
+    from koru_unfurl.sops import card, split
 
     def pg(n, md, kind="printed", review=False):
         return {"page": n, "kind": kind, "markdown": md, "needs_review": review}
@@ -244,10 +244,10 @@ def test_binder_split_uses_blank_pages_and_llm_boundaries(tmp_path):
 
 
 def test_short_clean_printed_page_is_printed():
-    from docscan.classify import Kind, classify
-    from docscan.config import Settings
-    from docscan.preprocess import Prepared
-    import docscan.classify as c
+    from koru_unfurl.classify import Kind, classify
+    from koru_unfurl.config import Settings
+    from koru_unfurl.preprocess import Prepared
+    import koru_unfurl.classify as c
 
     prep = Prepared(Image.new("RGB", (850, 1100), "white"), ink_ratio=0.01, sharpness=300.0)
     orig = c.ocr_signals
@@ -259,7 +259,7 @@ def test_short_clean_printed_page_is_printed():
 
 
 def test_env_overrides_settings(monkeypatch):
-    monkeypatch.setenv("DOCSCAN_OLLAMA_URL", "http://host.docker.internal:11434")
-    monkeypatch.setenv("DOCSCAN_MAX_DISAGREEMENT", "0.3")
+    monkeypatch.setenv("UNFURL_OLLAMA_URL", "http://host.docker.internal:11434")
+    monkeypatch.setenv("UNFURL_MAX_DISAGREEMENT", "0.3")
     cfg = Settings.load(None)
     assert cfg.ollama_url.startswith("http://host.docker.internal") and cfg.max_disagreement == 0.3
