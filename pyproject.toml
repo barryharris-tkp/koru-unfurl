@@ -1,0 +1,39 @@
+[project]
+name = "docscan"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "Paper in, AI-ready out: local document scanning for handwriting, sticky notes, forms and binders."
+readme = "README.md"
+authors = [
+    { name = "Barry Harris", email = "255608984+barryharris-tkp@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "docling>=2.157.0",
+    "fastapi>=0.166.0",
+    "httpx>=0.29.0",
+    "opencv-python-headless>=5.1.0.95",
+    "pillow>=13.0.0",
+    "pillow-heif>=1.9.0",
+    "pytesseract>=0.3.13",
+    "python-multipart>=0.0.34",
+    "pyyaml>=6.0.4",
+    "rapidfuzz>=3.14.7",
+    "rich>=15.0.0",
+    "transformers>=5.23",
+    "typer>=0.27.3",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+docscan = "docscan:main"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "scipy>=1.18.1",
+]

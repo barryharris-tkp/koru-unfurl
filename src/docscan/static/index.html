@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocScan</title>
+<style>
+  :root {
+    --paper: #f6f3ec; --card: #fffdf8; --ink: #1d1b17; --muted: #6b665c; --rule: #ddd6c8;
+    --accent: #1f5f5b; --accent-ink: #fff; --warn: #9a5b13; --bad: #a3322a; --ok: #2f6b3a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #171614; --card: #201e1b; --ink: #ece7dc; --muted: #a39d90; --rule: #37332d;
+            --accent: #5fb3ac; --accent-ink: #10201f; --warn: #d9a05b; --bad: #e0786f; --ok: #7cbf86; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--sans); }
+  main { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 28px; }
+  h1 { font: 600 34px/1 var(--serif); margin: 0; letter-spacing: -0.5px; }
+  h1 small { font: 15px var(--serif); font-style: italic; color: var(--muted); margin-left: 10px; letter-spacing: 0; }
+  #health { font-size: 13px; color: var(--muted); }
+  #health b { font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--muted); }
+  .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+  h2 { font: 600 13px var(--sans); text-transform: uppercase; letter-spacing: 1.2px; color: var(--muted); margin: 28px 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 20px; }
+  #drop { border: 2px dashed var(--rule); border-radius: 10px; padding: 36px 20px; text-align: center; cursor: pointer;
+          transition: border-color .15s, background .15s; background: var(--card); }
+  #drop.over, #drop:hover { border-color: var(--accent); }
+  #drop:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #drop p { margin: 4px 0; }
+  #drop .big { font: 22px var(--serif); }
+  #drop .small { color: var(--muted); font-size: 14px; }
+  #files { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  #files li { background: var(--card); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 6px 4px 12px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  #files button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; padding: 0 4px; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
+  .choice + .choice { border-top: 1px solid var(--rule); }
+  .choice input { margin-top: 5px; accent-color: var(--accent); }
+  .choice .hint { color: var(--muted); font-size: 14px; display: block; }
+  #pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 4px 0 4px 28px; }
+  #pick[hidden] { display: none; }
+  #pick label { font-size: 15px; display: flex; gap: 8px; align-items: center; cursor: pointer; }
+  #pick input { accent-color: var(--accent); }
+  .actions { margin-top: 20px; display: flex; align-items: center; gap: 14px; }
+  .btn { font: 600 16px var(--sans); border: 0; border-radius: 8px; padding: 12px 22px; cursor: pointer;
+         background: var(--accent); color: var(--accent-ink); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--rule); padding: 8px 14px; font-size: 14px; }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #error { color: var(--bad); font-size: 14px; }
+  #job[hidden], #results[hidden] { display: none; }
+  .stage { font: 20px var(--serif); margin: 0 0 10px; }
+  .bar { height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 30%; background: var(--accent); animation: slide 1.4s ease-in-out infinite; }
+  .bar.still i { animation: none; width: 100%; }
+  @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(340%); } }
+  @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; opacity: .5; } }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 14px; }
+  pre { font: 12.5px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto;
+        background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 10px; margin: 8px 0 0; }
+  .meta { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  .notes { margin: 10px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+  .out { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .out:first-of-type { border-top: 0; }
+  .out .what { font-weight: 600; }
+  .out .file { color: var(--muted); font-size: 13px; font-family: var(--mono); }
+  .out .tag { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--warn); margin-left: 6px; }
+  .out .btns { display: flex; gap: 8px; flex-shrink: 0; }
+  #preview { margin-top: 16px; }
+  #preview[hidden] { display: none; }
+  #preview .doc { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 24px; max-height: 560px; overflow: auto; }
+  #preview .doc table { border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  #preview .doc th, #preview .doc td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; vertical-align: top; }
+  #preview .doc h1, #preview .doc h2 { font-family: var(--serif); text-transform: none; letter-spacing: 0; color: var(--ink); }
+  #preview .doc h2 { font-size: 20px; }
+  #recent { list-style: none; padding: 0; margin: 0; }
+  #recent li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); font-size: 14px; }
+  #recent li:first-child { border-top: 0; }
+  #recent a { color: var(--ink); }
+  #recent .st { color: var(--muted); font-size: 13px; }
+  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 560px) { #pick { grid-template-columns: 1fr; } .out { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>DocScan <small>paper in, AI-ready out</small></h1>
+    <div id="health"><span class="dot"></span>Checking this machine…</div>
+  </header>
+
+  <h2>1 · Files</h2>
+  <div id="drop" tabindex="0" role="button" aria-label="Choose files to scan">
+    <p class="big">Drop scans, photos or PDFs here</p>
+    <p class="small">or click to choose · handwritten notes, sticky-note walls, forms, binders</p>
+    <input id="picker" type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.heic,.heif,.webp,.bmp">
+  </div>
+  <ul id="files"></ul>
+
+  <h2>2 · Output</h2>
+  <div class="card">
+    <label class="choice"><input type="radio" name="mode" value="auto" checked>
+      <span>Let DocScan decide <span class="hint">Clean text and AI-ready chunks always. Adds a workshop synthesis for notes and a procedure catalogue for how-to binders.</span></span></label>
+    <label class="choice"><input type="radio" name="mode" value="pick">
+      <span>I'll choose <span class="hint">Pick exactly which outputs you want.</span></span></label>
+    <div id="pick" hidden></div>
+  </div>
+
+  <div class="actions">
+    <button id="go" class="btn" disabled>Process files</button>
+    <span id="error" role="alert"></span>
+  </div>
+
+  <section id="job" hidden aria-live="polite">
+    <h2>3 · Progress</h2>
+    <div class="card">
+      <p class="stage" id="stage">Starting…</p>
+      <div class="bar" id="bar"><i></i></div>
+      <p class="meta" id="meta"></p>
+      <ul class="notes" id="notes"></ul>
+      <details><summary>Details</summary><pre id="log"></pre></details>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>4 · Results</h2>
+    <div class="card">
+      <div id="outs"></div>
+      <div class="actions"><a class="btn" id="zip" href="#">Download everything (.zip)</a>
+        <button class="btn ghost" id="del">Delete this job's files</button></div>
+    </div>
+    <div id="preview" hidden><h2 id="ptitle">Preview</h2><div class="doc" id="pdoc"></div></div>
+  </section>
+
+  <h2>Recent jobs</h2>
+  <div class="card"><ul id="recent"><li class="st">None yet.</li></ul></div>
+
+  <footer>Runs entirely on this machine: files and results stay in its job folder until you delete them.</footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let chosen = [], current = null, timer = null;
+const KIND = { markdown: "Clean text", chunks: "AI-ready chunks", sops: "Procedure catalogue",
+               synthesis: "Workshop synthesis", review: "Needs a human check" };
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  if (!r.ok) { let d = r.statusText; try { d = (await r.json()).detail || d; } catch {} throw new Error(d); }
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r.text();
+}
+
+// ---- health ----
+api("/api/health").then(h => {
+  const ok = h.gpu && !h.vision_problem;
+  $("health").innerHTML = `<span class="dot ${ok ? "ok" : "warn"}"></span>` +
+    (h.gpu ? `<b>${esc(h.gpu)}</b>` : "<b>No GPU</b> (slow)") +
+    (h.vision_problem ? " · handwriting model not ready" : " · all models ready");
+  if (h.vision_problem) $("health").title = h.vision_problem;
+}).catch(() => { $("health").textContent = "Server not reachable"; });
+
+// ---- outputs ----
+api("/api/outputs").then(o => {
+  $("pick").innerHTML = Object.entries(o).map(([k, v]) =>
+    `<label><input type="checkbox" value="${k}" ${k === "markdown" || k === "chunks" ? "checked" : ""}> ${esc(v)}</label>`).join("");
+});
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener("change", () => {
+  $("pick").hidden = document.querySelector('input[name=mode]:checked').value !== "pick";
+}));
+
+// ---- files ----
+function renderFiles() {
+  $("files").innerHTML = chosen.map((f, i) =>
+    `<li>${esc(f.name)} <span class="st">${(f.size / 1e6).toFixed(1)} MB</span><button aria-label="Remove ${esc(f.name)}" data-i="${i}">×</button></li>`).join("");
+  $("go").disabled = !chosen.length;
+}
+function addFiles(list) { chosen.push(...list); renderFiles(); $("error").textContent = ""; }
+$("files").addEventListener("click", e => { if (e.target.dataset.i) { chosen.splice(+e.target.dataset.i, 1); renderFiles(); } });
+$("drop").addEventListener("click", () => $("picker").click());
+$("drop").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("picker").click(); } });
+$("picker").addEventListener("change", e => { addFiles([...e.target.files]); e.target.value = ""; });
+["dragenter", "dragover"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach(t => $("drop").addEventListener(t, e => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+
+// ---- run ----
+$("go").addEventListener("click", async () => {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const picks = [...document.querySelectorAll("#pick input:checked")].map(i => i.value);
+  if (mode === "pick" && !picks.length) { $("error").textContent = "Pick at least one output."; return; }
+  const fd = new FormData();
+  chosen.forEach(f => fd.append("files", f));
+  fd.append("outputs", mode === "auto" ? "auto" : picks.join(","));
+  $("go").disabled = true; $("go").textContent = "Uploading…"; $("error").textContent = "";
+  try {
+    const { id } = await api("/api/jobs", { method: "POST", body: fd });
+    chosen = []; renderFiles();
+    open(id);
+  } catch (e) { $("error").textContent = e.message; $("go").disabled = false; }
+  $("go").textContent = "Process files";
+});
+
+function open(id) {
+  current = id; clearInterval(timer);
+  $("job").hidden = false; $("results").hidden = true; $("preview").hidden = true;
+  poll(); timer = setInterval(poll, 1500);
+  $("job").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function poll() {
+  if (!current) return;
+  let j;
+  try { j = await api(`/api/jobs/${current}`); } catch (e) { $("stage").textContent = e.message; clearInterval(timer); return; }
+  const waiting = j.status === "queued" && j.queue_position ? ` (${j.queue_position} job(s) ahead)` : "";
+  $("stage").textContent = j.stage + waiting;
+  $("bar").className = "bar" + (j.status === "done" || j.status === "failed" ? " still" : "");
+  $("meta").textContent = `${j.files.length} file(s): ${j.files.join(", ")}` +
+    (j.pages ? ` · ${j.pages} page(s)` : "") + (j.review ? ` · ${j.review} to check by hand` : "");
+  $("notes").innerHTML = j.notes.map(n => `<li>${esc(n)}</li>`).join("");
+  const pre = $("log"), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+  pre.textContent = j.log.join("\n"); if (atEnd) pre.scrollTop = pre.scrollHeight;
+  if (j.status === "done" || j.status === "failed") { clearInterval(timer); showResults(j); recent(); }
+}
+
+function showResults(j) {
+  if (j.status !== "done") return;
+  $("results").hidden = false;
+  $("zip").href = `/api/jobs/${j.id}/zip`;
+  $("outs").innerHTML = j.outputs.length ? j.outputs.map(o => `
+    <div class="out"><div><span class="what">${esc(KIND[o.kind] || o.kind)}</span>${o.kind === "review" ? '<span class="tag">check these</span>' : ""}
+      <div class="file">${esc(o.label)}</div></div>
+      <div class="btns"><button class="btn ghost" data-view="${esc(o.path)}" data-title="${esc(KIND[o.kind] || o.kind)}: ${esc(o.label)}">Preview</button>
+      <a class="btn ghost" href="/api/jobs/${j.id}/file/${encodeURI(o.path)}">Download</a></div></div>`).join("")
+    : '<p class="meta">No outputs were produced. Open Details above for the log.</p>';
+  const first = j.outputs.find(o => o.kind === "sops" || o.kind === "synthesis") || j.outputs[0];
+  if (first) preview(first.path, `${KIND[first.kind]}: ${first.label}`);
+}
+
+async function preview(path, title) {
+  $("ptitle").textContent = title;
+  $("pdoc").innerHTML = await api(`/api/jobs/${current}/view/${encodeURI(path)}`);
+  // Links inside a catalogue point at sibling files: route them through the viewer.
+  $("pdoc").querySelectorAll("a[href]").forEach(a => {
+    const href = a.getAttribute("href");
+    if (/^[a-z]+:/i.test(href) || href.startsWith("#")) { a.removeAttribute("href"); return; }
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      const base = path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
+      const target = new URL(href, "http://x/" + base).pathname.slice(1);
+      if (/\.(md|jsonl?|)$/.test(target)) preview(target, target);
+      else window.open(`/api/jobs/${current}/file/${encodeURI(target)}`);
+    });
+  });
+  $("preview").hidden = false;
+}
+$("outs").addEventListener("click", e => { const b = e.target.closest("[data-view]"); if (b) preview(b.dataset.view, b.dataset.title); });
+
+$("del").addEventListener("click", async () => {
+  if (!confirm("Delete this job's uploads and results from this machine? This can't be undone.")) return;
+  try { await api(`/api/jobs/${current}`, { method: "DELETE" }); } catch (e) { $("error").textContent = e.message; return; }
+  current = null; $("job").hidden = true; $("results").hidden = true; recent();
+});
+
+async function recent() {
+  const rows = await api("/api/jobs");
+  $("recent").innerHTML = rows.length ? rows.map(r => `<li><a href="#" data-open="${r.id}">${esc(r.files.join(", "))}</a>
+    <span class="st">${esc(r.status)}${r.pages ? ` · ${r.pages} p` : ""} · ${new Date(r.created * 1000).toLocaleString()}</span></li>`).join("")
+    : '<li class="st">None yet.</li>';
+}
+$("recent").addEventListener("click", e => { const a = e.target.closest("[data-open]"); if (a) { e.preventDefault(); open(a.dataset.open); } });
+recent();
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.venv
+bench
+out*
+samples*
+tests
+internal
+**/__pycache__

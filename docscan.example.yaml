@@ -1,0 +1,15 @@
+# Copy to docscan.yaml (picked up automatically) or pass with -c.
+default_preset: granite_docling_v2_2b  # 500m for 4 GB cards
+escalation_preset: granite_docling_v2_2b
+docling_engine: transformers          # or "api" with docling_api_url (vLLM server)
+docling_api_url: http://localhost:8000/v1/chat/completions
+ollama_url: http://localhost:11434
+vision_model: qwen4:35b-a3b-q4_K_M
+synthesis_model: qwen4:35b-a3b-q4_K_M
+min_ocr_coverage: 0.60                # Granite output must contain 60% of confident OCR words
+review_confidence: 0.75               # vision results below this go to review.md
+min_sharpness: 25                     # photos blurrier than this go to review.md
+second_reader: granite_docling_v2_2b  # independent check on handwriting; "" = off
+max_disagreement: 0.20                # pages where the two readers differ more go to review.md
+critical_globs: []                    # e.g. ["contract*", "*signed*"] -> straight to the 2B
+allow_remote_endpoints: false        # true only for a GPU host you control (client images go there)

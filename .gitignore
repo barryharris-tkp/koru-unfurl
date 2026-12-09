@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# run outputs and benchmark data (third-party datasets are fetched, never committed)
+out*/
+bench/
+# internal business documents
+internal/
+docscan.yaml
+.claude/
